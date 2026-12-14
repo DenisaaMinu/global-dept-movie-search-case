@@ -81,6 +81,52 @@ The **AI corrections** section at the bottom lists cases where AI-generated sugg
 - The existing code had `<span aria-label="Rated 7.4 out of 10">★ 7.4</span>`. `aria-label` isn't allowed on a plain `<span>` (it has no role), so many screen readers ignore it and read "star 7.4" or skip it.
 - **Fix:** `<span aria-hidden="true">★ 7.4</span><span class="sr-only">Rated 7.4 out of 10</span>`. Sighted users see the star; screen readers read the words. The existing test (`getByText("★ 8.1")`) still passes unchanged.
 
+## D-014: Detail page top part: structure and semantics
+
+- **`<h1>` first in the HTML, tagline moved up visually.** The desktop design shows the tagline above the title. In the HTML the `<h1>` comes first, so screen readers start with the movie's name; CSS (`md:order-first`) moves the tagline up on desktop. On mobile the design already has the tagline below the title.
+- **Meta row is a `<dl>`** (description list): each value has a label that only screen readers see, so "PG-13" is read as "Age rating: PG-13" instead of a bare code. Runtime is shown as "2h 8m" but read as "2 hours 8 minutes".
+- **Dots only between values that are shown.** Missing values are left out, and the "·" is added in code (not CSS) only between visible items. On mobile the rating moves next to the poster, so the code also works out which item is first *on mobile* and hides its dot there. Without this, Home Alone (no runtime or age rating) would show "1990 ·" or a leading dot.
+- **Genres are a `<ul>`** with `aria-label="Genres"`: a screen reader announces "Genres, list, 3 items".
+- **Section labelled by its heading:** `<section aria-labelledby="movie-title">`.
+
+## D-015: Missing data on the detail page
+
+| Missing | What happens |
+| --- | --- |
+| `tagline` (Muppets, Paddington) | Not rendered (no empty `<p>`) |
+| `runtime` / `certification` (Home Alone) | Left out of the meta row, dots adjust |
+| `posterPath` (Back to the Future) | Same-size "No poster" box, so the layout doesn't change |
+| `backdropPath` (Jurassic Park) | Mobile: a plain band stays so the poster still overlaps something; desktop: no background image |
+| `videos` empty (Paddington) | No "Play trailer" button: a button that can't play anything is worse than none |
+| image fails to load | `ImageWithFallback` (D-013) |
+
+All of these are covered by `MovieHero.test.tsx`, using the real movies from `movies.json`.
+
+## D-016: "Play trailer" plays the first video of type "Trailer"
+
+- `pickTrailer()` in `lib/videos.ts`: the first `type === "Trailer"`, else the first video, else `null` (no button). It's a separate function so it can be tested without rendering anything.
+
+## D-017: Back link: "Back to all movies" instead of the design's "Back to search results"
+
+- This app has no search results: you always come from the home grid. A label that says where it really goes is clearer. On mobile it's shortened to "Back", as in the design.
+- It's a real link to `/`, not `router.back()`: it also works when the page is opened from a shared link with no history.
+
+## D-018: Smaller Next.js 16 points
+
+- **`preload` instead of `priority`** on the poster and backdrop (visible right away, so worth loading early). `priority` is deprecated in Next.js 16.
+- **`getMovie` is called twice** (in `generateMetadata` for the tab title, and in the page) **but fetched once.** Next.js memoizes identical `fetch` calls within one request. Checked in the dev server log: one `GET /api/movies/{id}` per page view.
+
+## D-019: Sticky header on the detail page
+
+- **Why:** the design is a still image, so it doesn't say. The detail page is long (top part, videos, cast/crew/details), and "Back" is the main way out, so keeping it in reach beats scrolling back up.
+- **How:** `sticky top-0 z-10` with a slightly see-through, blurred background (`bg-background/90 backdrop-blur`), so content scrolling underneath doesn't show through. Slightly less padding on mobile, where screen height is scarce.
+- **Accessibility catch:** when a keyboard user tabs, the browser scrolls the focused element into view, and with a sticky bar it can end up hidden behind it (WCAG 2.2, 2.4.11 "Focus Not Obscured"). `scroll-padding-top: 5rem` tells the browser to keep scrolled-to elements below the bar. It only applies on pages that have the header (`html:has([data-sticky-header])`), so the home page isn't affected.
+
+## Known issue: unknown movie ids return HTTP 200 (soft 404). To fix in step 7
+
+- `notFound()` shows the right page, but the status code is 200. The cause is the existing root `app/loading.tsx`: it applies to every route, so the response starts streaming before the page knows the movie is missing, and a status can't change once streaming has started (Next.js docs: `loading.md`, "Status codes"). Next.js adds `<meta name="robots" content="noindex">`, so search engines won't index it.
+- The same root `loading.tsx` shows the home page's grid skeleton while a movie loads.
+
 ---
 
 ## Environment notes
@@ -96,3 +142,5 @@ The **AI corrections** section at the bottom lists cases where AI-generated sugg
 _Cases where the AI assistant's suggestion was wrong, and how it was caught._
 
 - The AI committed without being asked, and I caught it because I insist on reviewing everything before it goes in.
+
+- The AI placed the "·" separator outside the <dd> in the meta row, which is invalid HTML (a <div> inside a <dl> may only contain <dt> and <dd>). I caught it while reviewing the code line by line. My first fix put the dot after the value instead of before it; the old test only counted dots, so it didn't notice. Now the dot is first inside the <dd>, and the test checks its position.

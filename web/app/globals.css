@@ -26,4 +26,11 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
+
+  /* Only on pages with the sticky header (SiteHeader): when the browser scrolls
+     something into view (tabbing with the keyboard, jumping to an #anchor), keep
+     it below the header instead of hidden behind it. The header is ~57-69px. */
+  html:has([data-sticky-header]) {
+    scroll-padding-top: 5rem;
+  }
 }
