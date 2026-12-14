@@ -1,0 +1,705 @@
+[
+  {
+    "id": 771,
+    "title": "Home Alone",
+    "tagline": "A family comedy without the family.",
+    "overview": "Eight-year-old Kevin is accidentally left behind when his large family flies to Paris for Christmas. At first he loves having the house to himself, until two burglars decide his home is their next target.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Home+Alone",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Home+Alone",
+    "voteAverage": 7.4,
+    "releaseDate": "1990-11-16",
+    "runtime": null,
+    "certification": null,
+    "originalLanguage": "English",
+    "budget": 18000000,
+    "revenue": 476700000,
+    "genres": [
+      "Comedy",
+      "Family"
+    ],
+    "cast": [
+      {
+        "name": "Macaulay Culkin",
+        "character": "Kevin McCallister"
+      },
+      {
+        "name": "Joe Pesci",
+        "character": "Harry"
+      },
+      {
+        "name": "Daniel Stern",
+        "character": "Marv"
+      },
+      {
+        "name": "Catherine O'Hara",
+        "character": "Kate McCallister"
+      },
+      {
+        "name": "John Heard",
+        "character": "Peter McCallister"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Chris Columbus",
+        "job": "Director"
+      },
+      {
+        "name": "John Hughes",
+        "job": "Writer"
+      },
+      {
+        "name": "John Hughes",
+        "job": "Producer"
+      },
+      {
+        "name": "John Williams",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "jEDaVHmw7r4",
+        "name": "Home Alone (1990) Trailer",
+        "type": "Trailer",
+        "duration": "2:14"
+      }
+    ]
+  },
+  {
+    "id": 10719,
+    "title": "Elf",
+    "tagline": "This holiday, discover your inner elf.",
+    "overview": "Raised by elves at the North Pole, the very tall Buddy finds out he is human and travels to New York City to find his real father, bringing a lot of Christmas spirit with him.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Elf",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Elf",
+    "voteAverage": 6.6,
+    "releaseDate": "2003-11-07",
+    "runtime": 97,
+    "certification": "PG",
+    "originalLanguage": "English",
+    "budget": 33000000,
+    "revenue": 232900000,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Fantasy"
+    ],
+    "cast": [],
+    "crew": [],
+    "videos": [
+      {
+        "key": "14o38xfHlXc",
+        "name": "Elf | 4K Trailer",
+        "type": "Trailer",
+        "duration": "1:44"
+      }
+    ]
+  },
+  {
+    "id": 10437,
+    "title": "The Muppet Christmas Carol",
+    "tagline": null,
+    "overview": "The Muppets tell Charles Dickens' classic story: on Christmas Eve, the miserly Ebenezer Scrooge is visited by three ghosts who show him his past, present and future.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=The+Muppet+Christmas+Carol",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=The+Muppet+Christmas+Carol",
+    "voteAverage": 7.7,
+    "releaseDate": "1992-12-11",
+    "runtime": 86,
+    "certification": "G",
+    "originalLanguage": "English",
+    "budget": 12000000,
+    "revenue": 34500000,
+    "genres": [
+      "Family",
+      "Comedy",
+      "Music"
+    ],
+    "cast": [
+      {
+        "name": "Michael Caine",
+        "character": "Ebenezer Scrooge"
+      },
+      {
+        "name": "Steve Whitmire",
+        "character": "Kermit the Frog / Bob Cratchit"
+      },
+      {
+        "name": "Dave Goelz",
+        "character": "The Great Gonzo / Charles Dickens"
+      },
+      {
+        "name": "Frank Oz",
+        "character": "Miss Piggy / Emily Cratchit"
+      },
+      {
+        "name": "Jerry Nelson",
+        "character": "Robin the Frog / Tiny Tim"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Brian Henson",
+        "job": "Director"
+      },
+      {
+        "name": "Jerry Juhl",
+        "job": "Writer"
+      },
+      {
+        "name": "Miles Goodman",
+        "job": "Music"
+      },
+      {
+        "name": "Paul Williams",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "pNo-Q0IDJi0",
+        "name": "The Muppet Christmas Carol (1992) Trailer",
+        "type": "Trailer",
+        "duration": "1:51"
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "title": "Back to the Future",
+    "tagline": "He's the only kid ever to get into trouble before he was born.",
+    "overview": "Teenager Marty McFly is accidentally sent back to 1955 in a time-travelling DeLorean built by his eccentric scientist friend Doc Brown. He has to make sure his parents fall in love, or he will never be born.",
+    "posterPath": null,
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Back+to+the+Future",
+    "voteAverage": 8.3,
+    "releaseDate": "1985-07-03",
+    "runtime": 116,
+    "certification": "PG",
+    "originalLanguage": "English",
+    "budget": 19000000,
+    "revenue": 398200000,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "cast": [
+      {
+        "name": "Michael J. Fox",
+        "character": "Marty McFly"
+      },
+      {
+        "name": "Christopher Lloyd",
+        "character": "Dr. Emmett Brown"
+      },
+      {
+        "name": "Lea Thompson",
+        "character": "Lorraine Baines"
+      },
+      {
+        "name": "Crispin Glover",
+        "character": "George McFly"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Robert Zemeckis",
+        "job": "Director"
+      },
+      {
+        "name": "Robert Zemeckis",
+        "job": "Writer"
+      },
+      {
+        "name": "Bob Gale",
+        "job": "Writer"
+      },
+      {
+        "name": "Alan Silvestri",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "WRrCVyT09ow",
+        "name": "Back to the Future (1985) | Theatrical Trailer",
+        "type": "Trailer",
+        "duration": "1:17"
+      },
+      {
+        "key": "ez6WQ7IX72U",
+        "name": "Back to the Future | 40th Anniversary Trailer",
+        "type": "Trailer",
+        "duration": "1:32"
+      }
+    ]
+  },
+  {
+    "id": 329,
+    "title": "Jurassic Park",
+    "tagline": "An adventure 65 million years in the making.",
+    "overview": "A billionaire invites a group of scientists to preview his new theme park on a remote island, where dinosaurs have been brought back to life. When the power goes out, the animals escape.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Jurassic+Park",
+    "backdropPath": null,
+    "voteAverage": 8.0,
+    "releaseDate": "1993-06-11",
+    "runtime": 127,
+    "certification": "PG-13",
+    "originalLanguage": "English",
+    "budget": 63000000,
+    "revenue": 1058000000,
+    "genres": [
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "cast": [
+      {
+        "name": "Sam Neill",
+        "character": "Dr. Alan Grant"
+      },
+      {
+        "name": "Laura Dern",
+        "character": "Dr. Ellie Sattler"
+      },
+      {
+        "name": "Jeff Goldblum",
+        "character": "Dr. Ian Malcolm"
+      },
+      {
+        "name": "Richard Attenborough",
+        "character": "John Hammond"
+      },
+      {
+        "name": "Samuel L. Jackson",
+        "character": "Ray Arnold"
+      },
+      {
+        "name": "Wayne Knight",
+        "character": "Dennis Nedry"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Steven Spielberg",
+        "job": "Director"
+      },
+      {
+        "name": "Michael Crichton",
+        "job": "Writer"
+      },
+      {
+        "name": "David Koepp",
+        "job": "Writer"
+      },
+      {
+        "name": "John Williams",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "_jKEqDKpJLw",
+        "name": "Jurassic Park (1993) | Theatrical Trailer",
+        "type": "Trailer",
+        "duration": "1:08"
+      },
+      {
+        "key": "iTG8yOLcfvY",
+        "name": "Jurassic Park (1993) | 3D Reissue Theatrical Trailer",
+        "type": "Trailer",
+        "duration": "2:09"
+      }
+    ]
+  },
+  {
+    "id": 671,
+    "title": "Harry Potter and the Philosopher's Stone",
+    "tagline": "Let the magic begin.",
+    "overview": "On his eleventh birthday, orphan Harry Potter learns that he is a wizard and is invited to Hogwarts School of Witchcraft and Wizardry. There he makes his first real friends and discovers the truth about his parents.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Harry+Potter+and+the+Philosopher%27s+Stone",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Harry+Potter+and+the+Philosopher%27s+Stone",
+    "voteAverage": 7.9,
+    "releaseDate": "2001-11-16",
+    "runtime": 152,
+    "certification": "PG",
+    "originalLanguage": "English",
+    "budget": 125000000,
+    "revenue": 1029000000,
+    "genres": [
+      "Adventure",
+      "Fantasy",
+      "Family"
+    ],
+    "cast": [
+      {
+        "name": "Daniel Radcliffe",
+        "character": "Harry Potter"
+      },
+      {
+        "name": "Rupert Grint",
+        "character": "Ron Weasley"
+      },
+      {
+        "name": "Emma Watson",
+        "character": "Hermione Granger"
+      },
+      {
+        "name": "Robbie Coltrane",
+        "character": "Rubeus Hagrid"
+      },
+      {
+        "name": "Maggie Smith",
+        "character": "Minerva McGonagall"
+      },
+      {
+        "name": "Alan Rickman",
+        "character": "Severus Snape"
+      },
+      {
+        "name": "Richard Harris",
+        "character": "Albus Dumbledore"
+      },
+      {
+        "name": "Tom Felton",
+        "character": "Draco Malfoy"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Chris Columbus",
+        "job": "Director"
+      },
+      {
+        "name": "Steve Kloves",
+        "job": "Writer"
+      },
+      {
+        "name": "John Williams",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "SJVmeJaS44s",
+        "name": "Harry Potter and the Philosopher's Stone | Official Trailer",
+        "type": "Trailer",
+        "duration": "2:37"
+      }
+    ]
+  },
+  {
+    "id": 346648,
+    "title": "Paddington 2",
+    "tagline": null,
+    "overview": "Paddington takes on odd jobs to buy a pop-up book for Aunt Lucy's birthday, but when the book is stolen he is wrongly sent to prison, and the Brown family set out to catch the real thief.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Paddington+2",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Paddington+2",
+    "voteAverage": 7.6,
+    "releaseDate": "2017-11-10",
+    "runtime": 104,
+    "certification": "PG",
+    "originalLanguage": "English",
+    "budget": 40000000,
+    "revenue": 290100000,
+    "genres": [
+      "Family",
+      "Comedy",
+      "Adventure"
+    ],
+    "cast": [
+      {
+        "name": "Ben Whishaw",
+        "character": "Paddington (voice)"
+      },
+      {
+        "name": "Hugh Bonneville",
+        "character": "Henry Brown"
+      },
+      {
+        "name": "Sally Hawkins",
+        "character": "Mary Brown"
+      },
+      {
+        "name": "Hugh Grant",
+        "character": "Phoenix Buchanan"
+      },
+      {
+        "name": "Brendan Gleeson",
+        "character": "Knuckles McGinty"
+      },
+      {
+        "name": "Julie Walters",
+        "character": "Mrs. Bird"
+      },
+      {
+        "name": "Jim Broadbent",
+        "character": "Mr. Gruber"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Paul King",
+        "job": "Director"
+      },
+      {
+        "name": "Paul King",
+        "job": "Writer"
+      },
+      {
+        "name": "Simon Farnaby",
+        "job": "Writer"
+      },
+      {
+        "name": "Dario Marianelli",
+        "job": "Music"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": 361743,
+    "title": "Top Gun: Maverick",
+    "tagline": "Feel the need... The need for speed.",
+    "overview": "After more than thirty years as a navy pilot, Maverick returns to the Top Gun school to train a team of young pilots for a dangerous mission, including the son of his late best friend.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Top+Gun%3A+Maverick",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Top+Gun%3A+Maverick",
+    "voteAverage": 8.2,
+    "releaseDate": "2022-05-27",
+    "runtime": 130,
+    "certification": "PG-13",
+    "originalLanguage": "English",
+    "budget": 177000000,
+    "revenue": 1503000000,
+    "genres": [
+      "Action",
+      "Drama"
+    ],
+    "cast": [
+      {
+        "name": "Tom Cruise",
+        "character": "Capt. Pete \"Maverick\" Mitchell"
+      },
+      {
+        "name": "Miles Teller",
+        "character": "Lt. Bradley \"Rooster\" Bradshaw"
+      },
+      {
+        "name": "Jennifer Connelly",
+        "character": "Penny Benjamin"
+      },
+      {
+        "name": "Jon Hamm",
+        "character": "Vice Adm. Beau \"Cyclone\" Simpson"
+      },
+      {
+        "name": "Glen Powell",
+        "character": "Lt. Jake \"Hangman\" Seresin"
+      },
+      {
+        "name": "Ed Harris",
+        "character": "Rear Adm. Chester \"Hammer\" Cain"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Joseph Kosinski",
+        "job": "Director"
+      },
+      {
+        "name": "Ehren Kruger",
+        "job": "Writer"
+      },
+      {
+        "name": "Eric Warren Singer",
+        "job": "Writer"
+      },
+      {
+        "name": "Christopher McQuarrie",
+        "job": "Writer"
+      },
+      {
+        "name": "Harold Faltermeyer",
+        "job": "Music"
+      },
+      {
+        "name": "Hans Zimmer",
+        "job": "Music"
+      },
+      {
+        "name": "Lady Gaga",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "qSqVVswa420",
+        "name": "Top Gun: Maverick - Official Trailer",
+        "type": "Trailer",
+        "duration": "2:12"
+      },
+      {
+        "key": "g4U4BQW9OEk",
+        "name": "Top Gun: Maverick - New Trailer",
+        "type": "Trailer",
+        "duration": "2:20"
+      }
+    ]
+  },
+  {
+    "id": 693134,
+    "title": "Dune: Part Two",
+    "tagline": "Long live the fighters.",
+    "overview": "Paul Atreides joins Chani and the Fremen in the desert of Arrakis and seeks revenge on the people who destroyed his family, while trying to stop a terrible future that only he can see.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Dune%3A+Part+Two",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Dune%3A+Part+Two",
+    "voteAverage": 8.1,
+    "releaseDate": "2024-03-01",
+    "runtime": 165,
+    "certification": "PG-13",
+    "originalLanguage": "English",
+    "budget": 190000000,
+    "revenue": 715000000,
+    "genres": [
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "cast": [
+      {
+        "name": "Timothée Chalamet",
+        "character": "Paul Atreides"
+      },
+      {
+        "name": "Zendaya",
+        "character": "Chani"
+      },
+      {
+        "name": "Rebecca Ferguson",
+        "character": "Lady Jessica"
+      },
+      {
+        "name": "Javier Bardem",
+        "character": "Stilgar"
+      },
+      {
+        "name": "Josh Brolin",
+        "character": "Gurney Halleck"
+      },
+      {
+        "name": "Austin Butler",
+        "character": "Feyd-Rautha Harkonnen"
+      },
+      {
+        "name": "Florence Pugh",
+        "character": "Princess Irulan"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Denis Villeneuve",
+        "job": "Director"
+      },
+      {
+        "name": "Denis Villeneuve",
+        "job": "Writer"
+      },
+      {
+        "name": "Jon Spaihts",
+        "job": "Writer"
+      },
+      {
+        "name": "Hans Zimmer",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "Way9Dexny3w",
+        "name": "Dune: Part Two | Official Trailer",
+        "type": "Trailer",
+        "duration": "2:24"
+      },
+      {
+        "key": "U2Qp5pL3ovA",
+        "name": "Dune: Part Two | Official Trailer 3",
+        "type": "Trailer",
+        "duration": "2:40"
+      }
+    ]
+  },
+  {
+    "id": 1022789,
+    "title": "Inside Out 2",
+    "tagline": "Make room for new emotions.",
+    "overview": "Riley is now a teenager, and the emotions in her head get a surprise when new emotions arrive, led by Anxiety, just as Riley goes to a hockey camp that could shape her future.",
+    "posterPath": "https://placehold.co/500x750/1c202b/9aa1b1/png?text=Inside+Out+2",
+    "backdropPath": "https://placehold.co/1280x720/1c202b/9aa1b1/png?text=Inside+Out+2",
+    "voteAverage": 7.6,
+    "releaseDate": "2024-06-14",
+    "runtime": 96,
+    "certification": "PG",
+    "originalLanguage": "English",
+    "budget": 200000000,
+    "revenue": 1699000000,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "cast": [
+      {
+        "name": "Amy Poehler",
+        "character": "Joy (voice)"
+      },
+      {
+        "name": "Maya Hawke",
+        "character": "Anxiety (voice)"
+      },
+      {
+        "name": "Kensington Tallman",
+        "character": "Riley (voice)"
+      },
+      {
+        "name": "Phyllis Smith",
+        "character": "Sadness (voice)"
+      },
+      {
+        "name": "Lewis Black",
+        "character": "Anger (voice)"
+      },
+      {
+        "name": "Tony Hale",
+        "character": "Fear (voice)"
+      },
+      {
+        "name": "Liza Lapira",
+        "character": "Disgust (voice)"
+      }
+    ],
+    "crew": [
+      {
+        "name": "Kelsey Mann",
+        "job": "Director"
+      },
+      {
+        "name": "Meg LeFauve",
+        "job": "Writer"
+      },
+      {
+        "name": "Dave Holstein",
+        "job": "Writer"
+      },
+      {
+        "name": "Andrea Datzman",
+        "job": "Music"
+      }
+    ],
+    "videos": [
+      {
+        "key": "LEjhY15eCx0",
+        "name": "Inside Out 2 | Official Trailer",
+        "type": "Trailer",
+        "duration": "2:25"
+      }
+    ]
+  }
+]

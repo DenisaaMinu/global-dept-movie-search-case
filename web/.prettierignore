@@ -1,3 +1,6 @@
 .next/
 node_modules/
 pnpm-lock.yaml
+
+# Static movie data supplied with the assignment: kept byte-for-byte as delivered
+data/
