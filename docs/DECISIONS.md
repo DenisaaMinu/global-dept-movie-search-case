@@ -131,6 +131,8 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
   - **Video stops on close:** the `<iframe>` is only rendered while a video is selected, so closing removes it.
   - **Page doesn't scroll behind it:** `html:has(dialog[open]) { overflow: hidden }`.
   - **Named for screen readers:** `aria-labelledby` points at the video name; the `<iframe>` has a `title`.
+- **Known limitation:** after clicking *inside* the YouTube player, keyboard focus is in YouTube's iframe (a different website), and its key presses don't reach our page, so Esc may not close the pop-up then. The close button and clicking outside still work. Common to any embedded YouTube pop-up; not fixable from our side.
+- **No sideways jump when opening:** `overflow: hidden` removes the scrollbar, which made the page shift on Windows; `scrollbar-gutter: stable` keeps its space while the pop-up is open.
 - **One `onClose` handler for every way of closing** (button, Esc, backdrop): the native `close` event fires for all of them, so the clean-up lives in one place.
 - **React context (`useOpenVideo`)** lets any component open the pop-up: the Play trailer button now, the video cards in step 5. Only the button and the provider are client components; `MovieHero` stays a server component.
 - **Testing:** jsdom doesn't support `<dialog>`, so the test adds a minimal `showModal`/`close`. Esc and the focus trap are the browser's own behaviour and can't be tested in jsdom; they have to be checked by hand in a real browser.
@@ -142,6 +144,15 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 - **First attempt failed:** I first put `"packageManager": "pnpm@12.29.0"` in `web/package.json`, so local and CI would read one field. CI then got past setup but failed at install with `ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE`: with that field set, pnpm 12 also wants to record it in the lockfile, and `--frozen-lockfile` forbids changing the lockfile. Updating the lockfile needs a working local pnpm, which this machine doesn't have (see Environment notes). So the version is pinned in the workflow instead, and `package.json` is back to the original.
 - **Why touch `.github/` when the brief says to work in `web/`:** without it, none of the required checks ran on GitHub, and every commit shows a red ✗. It's a two-line config change, not a feature.
 - **Also checked:** `next build` passes locally (it had never been run). The detail page renders on demand, so the build doesn't call our API.
+
+## D-022: Videos list
+
+- **Each card is one `<button>`** (it opens the pop-up on this page; it doesn't go to a URL). It calls the same `useOpenVideo()` as "Play trailer", so focus returns to the clicked card when the pop-up closes.
+- **`aria-label="Play {name} ({type}, {duration})"`:** without it, a screen reader reads everything inside the button in DOM order ("2:14, Official Trailer, Trailer"). The label starts with the visible name, so voice control users can still say "click Official Trailer" (WCAG 2.5.3, Label in Name).
+- **Layout:** mobile scrolls sideways with the next card peeking in, as in the mobile design (`snap-x` makes swipes stop on a card). Tablet (`sm`): 2-column grid, my own choice since there's no tablet design. Desktop (`lg`): 3 columns, as in the design. Keyboard users can Tab through the sideways row; the browser scrolls each focused card into view.
+- **Two mobile bugs caught in review:** `overflow-x-auto` also clips vertically, which cut off the top of the focus ring (fixed with `pt-1`); and snapping ignored the row's side padding, so a swipe parked cards flush against the screen edge (fixed with `scroll-px-4`).
+- **Missing data:** no videos (Paddington 2) means the whole section, heading included, is left out. A thumbnail that fails to load leaves the dark box with the play icon (`ImageWithFallback`, `fallback={null}`).
+- **Thumbnails** come from `img.youtube.com/vi/{key}/hqdefault.jpg`; added to `remotePatterns`, limited to the `/vi/**` path.
 
 ## Known issue: unknown movie ids return HTTP 200 (soft 404). To fix in step 7
 
@@ -166,3 +177,11 @@ _Cases where the AI assistant's suggestion was wrong, and how it was caught._
 
 - The AI placed the "·" separator outside the <dd> in the meta row, which is invalid HTML (a <div> inside a <dl> may only contain <dt> and <dd>). I caught it while reviewing the code line by line. My first fix put the dot after the value instead of before it; the old test only counted dots, so it didn't notice. Now the dot is first inside the <dd>, and the test checks its position.
 - The AI saved the dialog's trigger with document.activeElement, which doesn't work in Safari, where clicking a button doesn't focus it. Its own test called .focus() before clicking, which hid the bug. I asked it to review its own mistakes; it found the issue, switched to passing event.currentTarget, and removed the .focus() from the test so the test now catches it.
+- The AI's first CI fix (packageManager in package.json) got past setup but broke the install step. I caught it by checking the Actions tab instead of assuming the fix worked.
+
+- Before pushing the videos list, I asked the AI to check carefully for hidden bugs instead of trusting that the passing tests meant it was finished. That review found three bugs in its own code that no test had caught, because they're visual and only happen in a real browser:
+  - On mobile, the keyboard focus ring on the video cards was cut off at the top: the sideways scroll (overflow-x: auto) also clips vertically. Fixed with top padding.
+  - On mobile, swiping parked the video cards flush against the screen edge instead of in line with the heading, because scroll snapping ignored the row's padding. Fixed with scroll-padding (scroll-px-4).
+  - When the trailer pop-up opened, the page behind jumped sideways on Windows, because hiding the scrollbar made the page wider. Fixed with scrollbar-gutter: stable.
+  
+  The lesson for me: green tests only prove what the tests check. Layout and focus problems need a review and a look in the browser.

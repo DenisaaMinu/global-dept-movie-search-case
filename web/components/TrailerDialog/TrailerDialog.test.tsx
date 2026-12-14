@@ -1,23 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { Video } from "~/types/movie";
 
 import { PlayTrailerButton } from "./PlayTrailerButton";
 import { TrailerDialogProvider } from "./TrailerDialog";
-
-// jsdom (the fake browser tests run in) doesn't support <dialog> yet, so we
-// add a minimal version that does what browsers do: set `open`, and fire a
-// "close" event when it closes.
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function close() {
-    this.open = false;
-    this.dispatchEvent(new Event("close"));
-  };
-});
 
 const trailer: Video = {
   key: "jEDaVHmw7r4",

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MovieHero } from "~/components/MovieHero";
 import { SiteHeader } from "~/components/SiteHeader";
 import { TrailerDialogProvider } from "~/components/TrailerDialog";
+import { VideoList } from "~/components/VideoList";
 import { getMovie } from "~/lib/api";
 
 // The detail page: /movies/105 shows Back to the Future.
@@ -45,6 +46,9 @@ export default async function MoviePage({ params }: MoviePageProps) {
       <TrailerDialogProvider movieTitle={movie.title}>
         <main className="pb-16">
           <MovieHero movie={movie} />
+          <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-12 px-4">
+            <VideoList videos={movie.videos} />
+          </div>
         </main>
       </TrailerDialogProvider>
     </>

@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
         hostname: "placehold.co",
         pathname: "/**",
       },
+      // YouTube video thumbnails: img.youtube.com/vi/{key}/hqdefault.jpg
+      {
+        protocol: "https",
+        hostname: "img.youtube.com",
+        pathname: "/vi/**",
+      },
     ],
   },
 };

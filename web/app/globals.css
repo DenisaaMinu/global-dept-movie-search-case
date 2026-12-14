@@ -34,8 +34,11 @@
     scroll-padding-top: 5rem;
   }
 
-  /* While a pop-up (<dialog>) is open, the page behind it shouldn't scroll. */
+  /* While a pop-up (<dialog>) is open, the page behind it shouldn't scroll.
+     scrollbar-gutter keeps the scrollbar's space, so the page doesn't jump
+     sideways when the scrollbar disappears (visible on Windows). */
   html:has(dialog[open]) {
     overflow: hidden;
+    scrollbar-gutter: stable;
   }
 }
