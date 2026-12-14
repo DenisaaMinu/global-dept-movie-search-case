@@ -138,7 +138,8 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 ## D-021: Fixed the CI workflow (it failed from the very first commit)
 
 - **Found while reviewing:** every push, including the untouched original code, failed in GitHub Actions. `pnpm/action-setup@v4` stopped with "No pnpm version is specified", so install, format, lint, typecheck, test and build never ran for `web/`.
-- **Fix:** `"packageManager": "pnpm@12.29.0"` in `web/package.json` (the version the lockfile was verified with locally), and `package_json_file: web/package.json` on the action. One source of truth: Corepack locally and the action in CI both read the same field.
+- **Fix:** `with: version: 12.29.0` on the action: the pnpm version the lockfile was verified with locally (`--frozen-lockfile`, "Lockfile is up to date").
+- **First attempt failed:** I first put `"packageManager": "pnpm@12.29.0"` in `web/package.json`, so local and CI would read one field. CI then got past setup but failed at install with `ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE`: with that field set, pnpm 12 also wants to record it in the lockfile, and `--frozen-lockfile` forbids changing the lockfile. Updating the lockfile needs a working local pnpm, which this machine doesn't have (see Environment notes). So the version is pinned in the workflow instead, and `package.json` is back to the original.
 - **Why touch `.github/` when the brief says to work in `web/`:** without it, none of the required checks ran on GitHub, and every commit shows a red ✗. It's a two-line config change, not a feature.
 - **Also checked:** `next build` passes locally (it had never been run). The detail page renders on demand, so the build doesn't call our API.
 

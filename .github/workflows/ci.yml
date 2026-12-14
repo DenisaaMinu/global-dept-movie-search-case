@@ -30,11 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # The action needs to know which pnpm to install. Without this it failed
-      # with "No pnpm version is specified". It reads "packageManager" from
-      # web/package.json, so local (Corepack) and CI use the same version.
+      # with "No pnpm version is specified". Pinned here rather than through
+      # "packageManager" in package.json: with that field, pnpm 12 also wants to
+      # write it into the lockfile, which --frozen-lockfile (below) refuses.
+      # 12.29.0 is the version the lockfile was verified with locally.
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: web/package.json
+          version: 12.29.0
       - uses: actions/setup-node@v4
         with:
           node-version-file: web/.nvmrc
