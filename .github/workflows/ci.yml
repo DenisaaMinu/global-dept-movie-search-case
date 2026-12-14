@@ -29,7 +29,12 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+      # The action needs to know which pnpm to install. Without this it failed
+      # with "No pnpm version is specified". It reads "packageManager" from
+      # web/package.json, so local (Corepack) and CI use the same version.
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: web/.nvmrc

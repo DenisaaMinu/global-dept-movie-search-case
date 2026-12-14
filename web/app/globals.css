@@ -33,4 +33,9 @@
   html:has([data-sticky-header]) {
     scroll-padding-top: 5rem;
   }
+
+  /* While a pop-up (<dialog>) is open, the page behind it shouldn't scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }

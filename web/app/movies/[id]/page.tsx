@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { MovieHero } from "~/components/MovieHero";
 import { SiteHeader } from "~/components/SiteHeader";
+import { TrailerDialogProvider } from "~/components/TrailerDialog";
 import { getMovie } from "~/lib/api";
 
 // The detail page: /movies/105 shows Back to the Future.
@@ -36,12 +37,16 @@ export default async function MoviePage({ params }: MoviePageProps) {
     notFound();
   }
 
+  // TrailerDialogProvider holds the trailer pop-up; everything inside it (the
+  // Play trailer button, the video cards) can open it.
   return (
     <>
       <SiteHeader />
-      <main className="pb-16">
-        <MovieHero movie={movie} />
-      </main>
+      <TrailerDialogProvider movieTitle={movie.title}>
+        <main className="pb-16">
+          <MovieHero movie={movie} />
+        </main>
+      </TrailerDialogProvider>
     </>
   );
 }

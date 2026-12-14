@@ -1,5 +1,6 @@
 import { ImageWithFallback } from "~/components/ImageWithFallback";
-import { PlayIcon, StarIcon } from "~/components/Icons";
+import { StarIcon } from "~/components/Icons";
+import { PlayTrailerButton } from "~/components/TrailerDialog";
 import { formatRuntime, formatRuntimeInWords, getYear } from "~/lib/format";
 import { pickTrailer } from "~/lib/videos";
 import type { MovieDetail } from "~/types/movie";
@@ -116,14 +117,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
             {/* No videos (Paddington 2) = nothing to play, so no button. */}
             {trailer && (
               <div className="mt-2">
-                {/* TODO(step 4): open the trailer pop-up. */}
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 md:w-auto"
-                >
-                  <PlayIcon className="size-4" />
-                  Play trailer
-                </button>
+                <PlayTrailerButton video={trailer} />
               </div>
             )}
           </div>

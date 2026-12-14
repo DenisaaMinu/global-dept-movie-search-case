@@ -122,6 +122,26 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 - **How:** `sticky top-0 z-10` with a slightly see-through, blurred background (`bg-background/90 backdrop-blur`), so content scrolling underneath doesn't show through. Slightly less padding on mobile, where screen height is scarce.
 - **Accessibility catch:** when a keyboard user tabs, the browser scrolls the focused element into view, and with a sticky bar it can end up hidden behind it (WCAG 2.2, 2.4.11 "Focus Not Obscured"). `scroll-padding-top: 5rem` tells the browser to keep scrolled-to elements below the bar. It only applies on pages that have the header (`html:has([data-sticky-header])`), so the home page isn't affected.
 
+## D-020: Trailer pop-up: native `<dialog>` + React context
+
+- **Built on `<dialog>` + `showModal()`** (see D-003). The browser handles Esc, keeping Tab inside the pop-up, and making the page behind unreachable. We added:
+  - **Focus on open:** the close button, set explicitly after `showModal()`. Browsers differ in what they focus by default, and React's `autoFocus` runs while the dialog is still hidden, so it doesn't work here.
+  - **Focus on close:** back to the button that opened it. Keyboard and screen reader users continue where they were. The button passes itself in (`openVideo(video, event.currentTarget)`); my first version read `document.activeElement` instead, which breaks in Safari and Firefox on Mac, where clicking a button doesn't focus it (see AI corrections).
+  - **Click outside closes:** a click whose target is the `<dialog>` itself is a click on the dark backdrop.
+  - **Video stops on close:** the `<iframe>` is only rendered while a video is selected, so closing removes it.
+  - **Page doesn't scroll behind it:** `html:has(dialog[open]) { overflow: hidden }`.
+  - **Named for screen readers:** `aria-labelledby` points at the video name; the `<iframe>` has a `title`.
+- **One `onClose` handler for every way of closing** (button, Esc, backdrop): the native `close` event fires for all of them, so the clean-up lives in one place.
+- **React context (`useOpenVideo`)** lets any component open the pop-up: the Play trailer button now, the video cards in step 5. Only the button and the provider are client components; `MovieHero` stays a server component.
+- **Testing:** jsdom doesn't support `<dialog>`, so the test adds a minimal `showModal`/`close`. Esc and the focus trap are the browser's own behaviour and can't be tested in jsdom; they have to be checked by hand in a real browser.
+
+## D-021: Fixed the CI workflow (it failed from the very first commit)
+
+- **Found while reviewing:** every push, including the untouched original code, failed in GitHub Actions. `pnpm/action-setup@v4` stopped with "No pnpm version is specified", so install, format, lint, typecheck, test and build never ran for `web/`.
+- **Fix:** `"packageManager": "pnpm@12.29.0"` in `web/package.json` (the version the lockfile was verified with locally), and `package_json_file: web/package.json` on the action. One source of truth: Corepack locally and the action in CI both read the same field.
+- **Why touch `.github/` when the brief says to work in `web/`:** without it, none of the required checks ran on GitHub, and every commit shows a red ✗. It's a two-line config change, not a feature.
+- **Also checked:** `next build` passes locally (it had never been run). The detail page renders on demand, so the build doesn't call our API.
+
 ## Known issue: unknown movie ids return HTTP 200 (soft 404). To fix in step 7
 
 - `notFound()` shows the right page, but the status code is 200. The cause is the existing root `app/loading.tsx`: it applies to every route, so the response starts streaming before the page knows the movie is missing, and a status can't change once streaming has started (Next.js docs: `loading.md`, "Status codes"). Next.js adds `<meta name="robots" content="noindex">`, so search engines won't index it.
@@ -144,3 +164,4 @@ _Cases where the AI assistant's suggestion was wrong, and how it was caught._
 - The AI committed without being asked, and I caught it because I insist on reviewing everything before it goes in.
 
 - The AI placed the "·" separator outside the <dd> in the meta row, which is invalid HTML (a <div> inside a <dl> may only contain <dt> and <dd>). I caught it while reviewing the code line by line. My first fix put the dot after the value instead of before it; the old test only counted dots, so it didn't notice. Now the dot is first inside the <dd>, and the test checks its position.
+- The AI saved the dialog's trigger with document.activeElement, which doesn't work in Safari, where clicking a button doesn't focus it. Its own test called .focus() before clicking, which hid the bug. I asked it to review its own mistakes; it found the issue, switched to passing event.currentTarget, and removed the .focus() from the test so the test now catches it.
