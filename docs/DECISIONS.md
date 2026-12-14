@@ -55,11 +55,38 @@ The **AI corrections** section at the bottom lists cases where AI-generated sugg
 
 - The Next.js 16 docs suggest `ctx: RouteContext<'/users/[id]'>`, but that global type only exists after `next dev`/`next build`/`next typegen` has generated route types into `.next/`. CI runs `pnpm typecheck` on a fresh checkout without `.next/`, so it would fail there even though it works locally. `{ params: Promise<{ id: string }> }` has the same meaning and works everywhere.
 
+## D-010: Images: allow placehold.co in `remotePatterns`, use the URL as-is
+
+- **The bug:** `MovieCard` built `https://image.tmdb.org/t/p/w342` + `posterPath`, but `posterPath` is now a full URL, which gave `https://image.tmdb.org/t/p/w342https://placehold.co/...`. And `next/image` only loads hosts listed in `next.config.ts`, which only had `image.tmdb.org`.
+- **Fix:** use `posterPath` directly; replace the TMDB host with `placehold.co` (no unused hosts allowed).
+- **No `search` key in the pattern:** the Next.js docs suggest pinning query strings, but every poster has a different `?text=...`, so that isn't possible here. `pathname: "/**"` + the exact hostname is as strict as this data allows.
+- **Found while testing:** placehold.co is unreliable. Fetching all 18 images through the optimizer: 12 × 200, 5 × 502, 1 × 504, and the same URL works on a retry. The failures come from placehold.co itself (a direct request without Next.js also got a 502), not from our config. See D-013.
+
+## D-013: `ImageWithFallback`: show a placeholder when an image fails to load
+
+- **Context:** D-010. Real image servers fail too, so the UI should handle it instead of showing the browser's broken-image icon.
+- **Decision:** a small client component wrapping `next/image`. On `onError` it swaps in a `fallback` (for cards: the same "No poster" placeholder used when the data has no poster). Reusable for the detail page poster, backdrop and YouTube thumbnails.
+- **Gotcha handled:** the page is server-rendered, so an image can fail before React has hydrated and attached `onError`, and the event is missed. A ref callback checks `img.complete && img.naturalWidth === 0` (finished loading, but has no width means it failed) to catch that case.
+- **Considered:** `unoptimized` (the browser loads straight from placehold.co). That removes one network hop, but images still fail, so it doesn't fix anything. Retrying failed images: more complexity than a placeholder image is worth.
+
+## D-011: The whole card is clickable, but only the title is the link
+
+- **Pattern:** the `<Link>` wraps only the title; a CSS `::after` layer (`after:absolute after:inset-0`) stretches its click area over the whole card.
+- **Why not wrap the whole `<article>` in `<Link>`?** Then the link's accessible name becomes everything inside it ("Home Alone 1990 Rated 7.4 out of 10"), and a screen reader's links list gets long and noisy. Now it's just "Home Alone".
+- **Focus:** the card gets the focus ring (`has-[a:focus-visible]:ring-2`), so keyboard users see the whole card highlighted, not just the title text.
+- **Poster `alt=""`:** the title is already text right below the image; `alt={movie.title}` would make screen readers say the title twice.
+
+## D-012: Rating: visually hidden text instead of `aria-label` on a `<span>`
+
+- The existing code had `<span aria-label="Rated 7.4 out of 10">★ 7.4</span>`. `aria-label` isn't allowed on a plain `<span>` (it has no role), so many screen readers ignore it and read "star 7.4" or skip it.
+- **Fix:** `<span aria-hidden="true">★ 7.4</span><span class="sr-only">Rated 7.4 out of 10</span>`. Sighted users see the star; screen readers read the words. The existing test (`getByText("★ 8.1")`) still passes unchanged.
+
 ---
 
 ## Environment notes
 
 - `pnpm` isn't installed globally on this machine; it runs through Corepack (`corepack pnpm …`), which ships with Node.
+- At some point `corepack pnpm` started failing on Windows (`spawnSync … pnpm-native.exe UNKNOWN`). The same checks run fine directly: `node_modules/.bin/eslint .`, `tsc --noEmit`, `vitest run`, `prettier --check .`.
 - `pnpm install` warns that `jsdom@30` wants Node `^24.15`; local Node is `24.14.1`. Tests still pass; CI uses Node 22 from `.nvmrc`.
 
 ---

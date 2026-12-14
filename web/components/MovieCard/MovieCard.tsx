@@ -1,19 +1,25 @@
-import Image from "next/image";
+import Link from "next/link";
 import { tv } from "tailwind-variants";
 
+import { ImageWithFallback } from "~/components/ImageWithFallback";
 import type { Movie } from "~/types/movie";
 
 const card = tv({
   slots: {
-    base: "group overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:bg-surface-hover",
+    // "relative" so the link's ::after (below) can stretch over the whole card.
+    // The focus ring goes on the card, so keyboard users see the whole card highlighted.
+    base: "group relative overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:bg-surface-hover has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand-400",
     posterWrapper: "relative aspect-[2/3] w-full bg-surface",
     body: "flex flex-col gap-1 p-3",
     title: "line-clamp-1 text-sm font-medium text-foreground",
+    // after:absolute after:inset-0 = an invisible layer over the whole card,
+    // so clicking anywhere on the card follows the link.
+    link: "after:absolute after:inset-0 focus-visible:outline-none",
     meta: "flex items-center gap-2 text-xs text-muted",
   },
 });
 
-const { base, posterWrapper, body, title, meta } = card();
+const { base, posterWrapper, body, title, link, meta } = card();
 
 export interface MovieCardProps {
   movie: Movie;
@@ -21,30 +27,46 @@ export interface MovieCardProps {
 
 export function MovieCard({ movie }: MovieCardProps) {
   const year = movie.releaseDate ? movie.releaseDate.slice(0, 4) : null;
+  const rating = movie.voteAverage.toFixed(1);
+
+  // Shown when the movie has no poster, or when the poster fails to load.
+  const noPoster = (
+    <div className="flex h-full items-center justify-center text-xs text-muted">
+      No poster
+    </div>
+  );
 
   return (
     <article className={base()}>
       <div className={posterWrapper()}>
         {movie.posterPath ? (
-          <Image
-            src={`https://image.tmdb.org/t/p/w342${movie.posterPath}`}
-            alt={movie.title}
+          <ImageWithFallback
+            src={movie.posterPath}
+            alt=""
             fill
-            sizes="(min-width: 1024px) 200px, 45vw"
+            sizes="(min-width: 1024px) 200px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="object-cover"
+            fallback={noPoster}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted">
-            No poster
-          </div>
+          noPoster
         )}
       </div>
       <div className={body()}>
-        <h3 className={title()}>{movie.title}</h3>
+        <h3 className={title()}>
+          {/* Only the title is the link, so a screen reader announces it as just
+              "Home Alone, link" instead of reading the whole card out. */}
+          <Link href={`/movies/${movie.id}`} className={link()}>
+            {movie.title}
+          </Link>
+        </h3>
         <div className={meta()}>
           {year && <span>{year}</span>}
-          <span aria-label={`Rated ${movie.voteAverage.toFixed(1)} out of 10`}>
-            ★ {movie.voteAverage.toFixed(1)}
+          <span>
+            {/* Screen readers skip the star and read the sr-only text instead.
+                (aria-label on a plain span is ignored by many screen readers.) */}
+            <span aria-hidden="true">★ {rating}</span>
+            <span className="sr-only">Rated {rating} out of 10</span>
           </span>
         </div>
       </div>
