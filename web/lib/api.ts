@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Movie } from "~/types/movie";
+import type { Movie, MovieDetail } from "~/types/movie";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -36,10 +36,28 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** TMDB-backed trending movies fetch. */
-export function getTrendingMovies(): Promise<Movie[]> {
-  return apiFetch<Movie[]>("/movies/trending", { cache: "no-store" });
+// All movies for the home page grid (calls GET /api/movies).
+// "no-store" = don't cache, always fetch fresh data.
+export function getMovies(): Promise<Movie[]> {
+  return apiFetch<Movie[]>("/movies", { cache: "no-store" });
+}
+
+// One movie with all its details (calls GET /api/movies/[id]).
+// - Movie doesn't exist (404)  -> return null, so the page can show "not found".
+// - Anything else goes wrong   -> throw, so Next.js shows the error page.
+export async function getMovie(id: string): Promise<MovieDetail | null> {
+  try {
+    // "return await" (not just "return") so a failed request is caught below.
+    return await apiFetch<MovieDetail>(`/movies/${encodeURIComponent(id)}`, {
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 // TODO(candidate): add a searchMovies(query, page) function here once the API exposes
-// GET /movies/search — same apiFetch pattern as getTrendingMovies above.
+// GET /movies/search — same apiFetch pattern as getMovies above.

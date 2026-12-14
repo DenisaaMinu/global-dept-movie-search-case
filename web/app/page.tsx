@@ -1,6 +1,6 @@
 import { SearchBar } from "~/components/SearchBar";
 import { TrendingGrid } from "~/components/TrendingGrid";
-import { getTrendingMovies } from "~/lib/api";
+import { getMovies } from "~/lib/api";
 
 // Renders per-request rather than being statically generated at build time,
 // since this page depends on the .NET API being reachable — which it isn't
@@ -8,7 +8,7 @@ import { getTrendingMovies } from "~/lib/api";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const trendingMovies = await getTrendingMovies();
+  const trendingMovies = await getMovies();
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
