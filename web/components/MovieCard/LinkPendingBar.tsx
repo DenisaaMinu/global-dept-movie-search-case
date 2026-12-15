@@ -18,7 +18,10 @@ export function LinkPendingBar() {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-brand-400 transition-opacity motion-safe:animate-pulse ${pending ? "opacity-100" : "opacity-0"}`}
+      // The pulse only runs while pending: an animation that changes opacity
+      // overrides `opacity-0`, so a pulse that always ran made the hidden bar
+      // flicker on every card.
+      className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-brand-400 transition-opacity ${pending ? "opacity-100 motion-safe:animate-pulse" : "opacity-0"}`}
     />
   );
 }
