@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { MoreInfo } from "~/components/MoreInfo";
 import { MovieHero } from "~/components/MovieHero";
 import { SiteHeader } from "~/components/SiteHeader";
 import { TrailerDialogProvider } from "~/components/TrailerDialog";
@@ -23,7 +24,7 @@ export async function generateMetadata({
   const movie = await getMovie(id);
 
   return {
-    title: movie ? `${movie.title} | Movie Search Case` : "Movie not found",
+    title: `${movie ? movie.title : "Movie not found"} | Movie Search Case`,
     description: movie?.overview ?? undefined,
   };
 }
@@ -32,8 +33,9 @@ export default async function MoviePage({ params }: MoviePageProps) {
   const { id } = await params;
   const movie = await getMovie(id);
 
-  // getMovie returns null for a 404. notFound() stops here and shows the
-  // not-found page instead (a custom one comes in a later step).
+  // getMovie returns null for a 404. notFound() stops here and shows
+  // ./not-found.tsx instead, with a real 404 status: no loading.tsx sits above
+  // this page, so nothing has been streamed yet (see DECISIONS.md, D-024).
   if (!movie) {
     notFound();
   }
@@ -48,6 +50,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
           <MovieHero movie={movie} />
           <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-12 px-4">
             <VideoList videos={movie.videos} />
+            <MoreInfo movie={movie} />
           </div>
         </main>
       </TrailerDialogProvider>
