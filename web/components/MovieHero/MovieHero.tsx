@@ -1,7 +1,12 @@
 import { ImageWithFallback } from "~/components/ImageWithFallback";
 import { StarIcon } from "~/components/Icons";
 import { PlayTrailerButton } from "~/components/TrailerDialog";
-import { formatRuntime, formatRuntimeInWords, getYear } from "~/lib/format";
+import {
+  formatRating,
+  formatRuntime,
+  formatRuntimeInWords,
+  getYear,
+} from "~/lib/format";
 import { pickTrailer } from "~/lib/videos";
 import type { MovieDetail } from "~/types/movie";
 
@@ -16,11 +21,18 @@ export interface MovieHeroProps {
 // layout doesn't break without it (see the comments below).
 export function MovieHero({ movie }: MovieHeroProps) {
   const year = getYear(movie.releaseDate);
-  const rating = movie.voteAverage.toFixed(1);
+  // Null when nobody has voted yet (0): then no rating is shown at all.
+  const rating = formatRating(movie.voteAverage);
   const trailer = pickTrailer(movie.videos);
 
+  // max-w-page (1440px, the design's width): the backdrop is the only thing
+  // here that would otherwise stretch with the screen; the text and poster
+  // already stay within max-w-6xl.
   return (
-    <section aria-labelledby="movie-title" className="relative">
+    <section
+      aria-labelledby="movie-title"
+      className="relative mx-auto max-w-page"
+    >
       <Backdrop src={movie.backdropPath} />
 
       <div className="relative mx-auto max-w-6xl px-4 md:py-16 lg:py-24">
@@ -29,7 +41,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
               rating next to it. From md up the rating moves into the meta row. */}
           <div className="-mt-20 flex items-end gap-4 md:mt-0">
             <Poster src={movie.posterPath} />
-            <Rating value={rating} className="pb-1 md:hidden" />
+            {rating && <Rating value={rating} className="pb-1 md:hidden" />}
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
@@ -51,12 +63,14 @@ export function MovieHero({ movie }: MovieHeroProps) {
 
             <MetaRow
               items={[
-                {
-                  label: "Rating",
-                  // On mobile the rating sits next to the poster instead.
-                  desktopOnly: true,
-                  value: <Rating value={rating} />,
-                },
+                rating
+                  ? {
+                      label: "Rating",
+                      // On mobile the rating sits next to the poster instead.
+                      desktopOnly: true,
+                      value: <Rating value={rating} />,
+                    }
+                  : null,
                 year
                   ? {
                       label: "Release year",
@@ -148,6 +162,11 @@ function Backdrop({ src }: { src: string | null }) {
       )}
       {/* Fades the image into the page background, so the text stays readable. */}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent md:bg-gradient-to-r md:via-background/80" />
+      {/* Screens wider than 1440px: the backdrop stops at 1440px (max-w-page
+          on the section), so its right edge would be a hard line. This fades
+          that edge out too. Not needed below 1440px: there the image ends at
+          the edge of the screen. */}
+      <div className="absolute inset-y-0 right-0 hidden w-1/4 bg-gradient-to-l from-background to-transparent min-[1440px]:block" />
     </div>
   );
 }
@@ -211,6 +230,11 @@ interface MetaItem {
 // a row (Home Alone has no runtime or age rating).
 function MetaRow({ items }: { items: (MetaItem | null)[] }) {
   const shown = items.filter((item): item is MetaItem => item !== null);
+
+  // Nothing to show (no rating, date, runtime or age rating): no empty <dl>.
+  if (shown.length === 0) {
+    return null;
+  }
 
   return (
     <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground">

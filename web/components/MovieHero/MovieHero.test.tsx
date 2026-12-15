@@ -55,6 +55,18 @@ describe("MovieHero", () => {
     expect(yearValue?.firstElementChild).toBe(dots[0]);
   });
 
+  it("shows no rating (not '0.0/10') when nobody has voted yet", () => {
+    // No movie in the data has 0 votes, so Home Alone is given a 0 here.
+    render(<MovieHero movie={{ ...movie("Home Alone"), voteAverage: 0 }} />);
+
+    expect(screen.queryByText(/out of 10/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Rating")).not.toBeInTheDocument();
+    // Home Alone has no runtime or age rating either, so only the year is
+    // left: no dots at all, not one dangling before it.
+    expect(screen.getByText("1990")).toBeInTheDocument();
+    expect(screen.queryAllByText("·")).toHaveLength(0);
+  });
+
   it("doesn't render an empty tagline (Paddington 2)", () => {
     const { container } = render(<MovieHero movie={movie("Paddington 2")} />);
 
