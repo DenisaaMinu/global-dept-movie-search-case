@@ -67,11 +67,24 @@ describe("TrailerDialog", () => {
     fireEvent.click(renderWithButton());
     const dialog = screen.getByRole("dialog");
 
-    // A click whose target is the <dialog> itself = the backdrop.
+    // A press and click whose target is the <dialog> itself = the backdrop.
+    fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
 
     expect(dialog).not.toHaveAttribute("open");
     expect(screen.queryByTitle(/YouTube video/)).not.toBeInTheDocument();
+  });
+
+  it("stays open when a press starts inside the box and ends outside it (selecting text)", () => {
+    fireEvent.click(renderWithButton());
+    const dialog = screen.getByRole("dialog");
+
+    // Press on the title, drag out, release on the backdrop: the browser
+    // fires the click on the <dialog>, the element that contains both points.
+    fireEvent.pointerDown(screen.getByText("Home Alone (1990) Trailer"));
+    fireEvent.click(dialog);
+
+    expect(dialog).toHaveAttribute("open");
   });
 
   it("does not close when clicking inside the box", () => {

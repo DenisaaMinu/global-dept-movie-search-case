@@ -57,6 +57,9 @@ export function TrailerDialogProvider({
   }, []);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Whether the current mouse/touch press started on the dark area outside
+  // the box. See the onClick on <dialog> below for why this is needed.
+  const pressStartedOutsideRef = useRef(false);
 
   // Open the dialog once React has rendered the video into it, then put focus
   // on the close button: Enter/Space closes straight away, and focus doesn't
@@ -87,10 +90,21 @@ export function TrailerDialogProvider({
         onClose={handleClose}
         // A click on the dark area around the box lands on the <dialog> itself
         // (the content inside covers the box), so that means "close".
+        // But only if the press also STARTED there: when you press inside the
+        // box (e.g. to select the video title) and release outside it, the
+        // browser fires the click on the element that contains both points,
+        // which is the <dialog>. Without this check that would close it.
+        onPointerDown={(event) => {
+          pressStartedOutsideRef.current = event.target === event.currentTarget;
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) {
+          if (
+            pressStartedOutsideRef.current &&
+            event.target === event.currentTarget
+          ) {
             event.currentTarget.close();
           }
+          pressStartedOutsideRef.current = false;
         }}
         className="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/80"
       >
