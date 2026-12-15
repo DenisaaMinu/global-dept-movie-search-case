@@ -6,7 +6,7 @@ export function SearchBar() {
   const [query, setQuery] = useState("");
 
   // TODO(candidate): wire this up to lib/api.ts's searchMovies() and render results
-  // (with pagination) instead of just logging. See lib/api.ts and app/page.tsx.
+  // (with pagination) instead of just logging. See lib/api.ts and app/(home)/page.tsx.
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     console.log("TODO: search for", query);

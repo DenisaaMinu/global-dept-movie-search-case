@@ -3,8 +3,8 @@ import { TrendingGrid } from "~/components/TrendingGrid";
 import { getMovies } from "~/lib/api";
 
 // Renders per-request rather than being statically generated at build time,
-// since this page depends on the .NET API being reachable — which it isn't
-// during `next build` in CI.
+// since this page fetches from our own API route (lib/api.ts), and no server
+// is running during `next build` (in CI or locally).
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
@@ -12,8 +12,11 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
-      <header className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">
+      {/* As in the designs: title and search on one line on desktop, stacked
+          on mobile. The row starts at md (768px), not sm (640px): at 640px the
+          title (~224px) and the search form (448px) don't fit side by side. */}
+      <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <h1 className="shrink-0 text-2xl font-bold text-foreground">
           Movie Search Case
         </h1>
         <SearchBar />

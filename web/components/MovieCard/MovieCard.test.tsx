@@ -56,6 +56,14 @@ describe("MovieCard", () => {
     expect(img).toHaveAttribute("alt", "");
   });
 
+  it("shows no rating (not '★ 0.0') when nobody has voted yet", () => {
+    render(<MovieCard movie={{ ...movie, voteAverage: 0 }} />);
+
+    expect(screen.queryByText(/★/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/out of 10/)).not.toBeInTheDocument();
+    expect(screen.getByText("2024")).toBeInTheDocument();
+  });
+
   it("shows a placeholder when there is no poster", () => {
     render(<MovieCard movie={movie} />);
 

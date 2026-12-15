@@ -2,7 +2,10 @@ import Link from "next/link";
 import { tv } from "tailwind-variants";
 
 import { ImageWithFallback } from "~/components/ImageWithFallback";
+import { formatRating, getYear } from "~/lib/format";
 import type { Movie } from "~/types/movie";
+
+import { LinkPendingBar } from "./LinkPendingBar";
 
 const card = tv({
   slots: {
@@ -26,8 +29,9 @@ export interface MovieCardProps {
 }
 
 export function MovieCard({ movie }: MovieCardProps) {
-  const year = movie.releaseDate ? movie.releaseDate.slice(0, 4) : null;
-  const rating = movie.voteAverage.toFixed(1);
+  // The same helpers as the detail page, so both pages always agree.
+  const year = getYear(movie.releaseDate);
+  const rating = formatRating(movie.voteAverage); // null = no votes yet
 
   // Shown when the movie has no poster, or when the poster fails to load.
   const noPoster = (
@@ -58,16 +62,19 @@ export function MovieCard({ movie }: MovieCardProps) {
               "Home Alone, link" instead of reading the whole card out. */}
           <Link href={`/movies/${movie.id}`} className={link()}>
             {movie.title}
+            <LinkPendingBar />
           </Link>
         </h3>
         <div className={meta()}>
           {year && <span>{year}</span>}
-          <span>
-            {/* Screen readers skip the star and read the sr-only text instead.
-                (aria-label on a plain span is ignored by many screen readers.) */}
-            <span aria-hidden="true">★ {rating}</span>
-            <span className="sr-only">Rated {rating} out of 10</span>
-          </span>
+          {rating && (
+            <span>
+              {/* Screen readers skip the star and read the sr-only text instead.
+                  (aria-label on a plain span is ignored by many screen readers.) */}
+              <span aria-hidden="true">★ {rating}</span>
+              <span className="sr-only">Rated {rating} out of 10</span>
+            </span>
+          )}
         </div>
       </div>
     </article>
