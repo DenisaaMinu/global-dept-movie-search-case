@@ -46,13 +46,13 @@ Working plan for the DEPT® frontend challenge: build the movie detail page and 
 | 1 | API route: `GET /api/movies` and `GET /api/movies/[id]` (404 for unknown ids); point `lib/api.ts` at it; add `getMovie(id)` | 1h | done |
 | 2 | Home page: fix image loading (config + full URLs), make cards links, extend types | 0.5h | done |
 | 3 | Detail page top part, with a fallback for every nullable field | 1.5h | done |
-| 4 | Trailer pop-up (native `<dialog>`): Esc, focus trap, focus returns to the trigger | 1h | |
-| 5 | Videos list (buttons that open the pop-up) | 0.5h | |
-| 6 | Cast / Crew / Details expandable sections; crew grouping as a tested function | 1h | |
-| 7 | Not-found page; loading and error states for the detail route. **Known issues from step 3:** the root `app/loading.tsx` also applies to `/movies/[id]`, so (a) unknown ids return HTTP 200 instead of 404 (a soft 404; `noindex` is set) and (b) the home grid skeleton flashes while a movie loads | 0.5h | |
-| 8 | Responsive pass (320 / tablet / 1440), animations with `prefers-reduced-motion` | 0.5h | |
-| 9 | Tests: API route, crew grouping, formatters, pop-up behaviour, missing-data rendering | 0.5h | |
-| 10 | README: priorities, skipped items, how it was tested, AI corrections | 0.5h | |
+| 4 | Trailer pop-up (native `<dialog>`): Esc, focus trap, focus returns to the trigger | 1h | done |
+| 5 | Videos list (buttons that open the pop-up) | 0.5h | done |
+| 6 | Cast / Crew / Details expandable sections; crew grouping as a tested function | 1h | done |
+| 7 | Not-found page; loading and error states for the detail route. **Known issues from step 3:** the root `app/loading.tsx` also applies to `/movies/[id]`, so (a) unknown ids return HTTP 200 instead of 404 (a soft 404; `noindex` is set) and (b) the home grid skeleton flashes while a movie loads | 0.5h | done |
+| 8 | Responsive pass (320 / tablet / 1440), animations with `prefers-reduced-motion` | 0.5h | responsive done; animations skipped (no time) |
+| 9 | Tests: API route, crew grouping, formatters, pop-up behaviour, missing-data rendering | 0.5h | done |
+| 10 | README: priorities, skipped items, how it was tested, AI corrections | 0.5h | done |
 
 ## Out of scope (on purpose)
 

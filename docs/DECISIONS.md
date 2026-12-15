@@ -115,6 +115,7 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 
 - **`preload` instead of `priority`** on the poster and backdrop (visible right away, so worth loading early). `priority` is deprecated in Next.js 16.
 - **`getMovie` is called twice** (in `generateMetadata` for the tab title, and in the page) **but fetched once.** Next.js memoizes identical `fetch` calls within one request. Checked in the dev server log: one `GET /api/movies/{id}` per page view.
+  - **Re-checked in step 7:** the dev server later logged *two* calls per page view (dev mode can render more than once). A production build (`next build` + `next start`, with a temporary log line in the route handler, removed afterwards) showed one call per page view, so the claim holds where it matters.
 
 ## D-019: Sticky header on the detail page
 
@@ -127,7 +128,7 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 - **Built on `<dialog>` + `showModal()`** (see D-003). The browser handles Esc, keeping Tab inside the pop-up, and making the page behind unreachable. We added:
   - **Focus on open:** the close button, set explicitly after `showModal()`. Browsers differ in what they focus by default, and React's `autoFocus` runs while the dialog is still hidden, so it doesn't work here.
   - **Focus on close:** back to the button that opened it. Keyboard and screen reader users continue where they were. The button passes itself in (`openVideo(video, event.currentTarget)`); my first version read `document.activeElement` instead, which breaks in Safari and Firefox on Mac, where clicking a button doesn't focus it (see AI corrections).
-  - **Click outside closes:** a click whose target is the `<dialog>` itself is a click on the dark backdrop.
+  - **Click outside closes:** a click whose target is the `<dialog>` itself is a click on the dark backdrop, but only if the press also *started* there (`onPointerDown`). Otherwise pressing inside the box to select the video title and releasing outside it closed the pop-up: the browser sends that click to the element that contains both points, which is the `<dialog>`. Found later, see AI corrections.
   - **Video stops on close:** the `<iframe>` is only rendered while a video is selected, so closing removes it.
   - **Page doesn't scroll behind it:** `html:has(dialog[open]) { overflow: hidden }`.
   - **Named for screen readers:** `aria-labelledby` points at the video name; the `<iframe>` has a `title`.
@@ -154,17 +155,65 @@ All of these are covered by `MovieHero.test.tsx`, using the real movies from `mo
 - **Missing data:** no videos (Paddington 2) means the whole section, heading included, is left out. A thumbnail that fails to load leaves the dark box with the play icon (`ImageWithFallback`, `fallback={null}`).
 - **Thumbnails** come from `img.youtube.com/vi/{key}/hqdefault.jpg`; added to `remotePatterns`, limited to the `/vi/**` path.
 
-## Known issue: unknown movie ids return HTTP 200 (soft 404). To fix in step 7
+## D-023: More information (Cast, Crew, Details)
 
-- `notFound()` shows the right page, but the status code is 200. The cause is the existing root `app/loading.tsx`: it applies to every route, so the response starts streaming before the page knows the movie is missing, and a status can't change once streaming has started (Next.js docs: `loading.md`, "Status codes"). Next.js adds `<meta name="robots" content="noindex">`, so search engines won't index it.
-- The same root `loading.tsx` shows the home page's grid skeleton while a movie loads.
+- **Native `<details>`/`<summary>`** (D-004), not a custom accordion: keyboard (Enter/Space), "expanded/collapsed" for screen readers and click handling come from the browser, with zero JavaScript. Each section opens on its own; the mobile design shows Crew and Details open at the same time. The default triangle is hidden and replaced by a chevron that flips when open.
+- **Cast starts open**, Crew and Details closed: as in the desktop design.
+- **Crew grouped by job** in `lib/crew.ts` (`groupCrewByJob`): jobs keep the order they first appear in; a person is listed once per job; the label becomes plural with more than one person ("Writers"), except "Music", where "Musics" would be wrong (Top Gun: Maverick has three composers).
+- **Details formatting** like the design: "1 March 2024", "165 minutes", "$190,000,000". Dates are formatted in UTC: `new Date("2024-03-14")` is midnight UTC, so in a time zone behind UTC (New York) plain formatting shows the *day before*. Checked: in New York time, without the fix, Home Alone's release date showed as 15 instead of 16 November 1990. The test switches to New York time to prove it.
+- **Label/value rows are a `<dl>`**, like the meta row (D-014).
+- **Cast avatars** show initials ("Mara Lind" gives "ML", "Zendaya" gives "Z"); they're `aria-hidden`, since the name is right next to them.
+- **Missing data:** an empty cast or crew (Elf) leaves that section out, instead of a section that opens onto nothing. Detail rows with a null value (Home Alone's runtime and age rating) are left out.
+- **Found in the pre-push review:**
+  - `display: flex` directly on `<summary>` isn't supported in older Safari, so the flex layout moved to an inner `<span>`.
+  - `formatDate` threw `RangeError: Invalid time value` on a malformed date, which would crash the whole page. It now shows the raw text instead.
+  - The time zone test restored `process.env.TZ = original`, but when `original` is `undefined`, Node stores the *string* `"undefined"`, which could leak a broken time zone into later tests. It now deletes the variable instead.
+
+## D-024: Not-found pages, and a real 404 status (the root `loading.tsx` problem)
+
+- **The problem (known since step 3):** the existing `app/loading.tsx` applied to *every* route. On `/movies/[id]` that meant (a) the home page's grid skeleton showed while a movie loaded, and (b) an unknown id returned HTTP **200** instead of 404: the skeleton starts the streamed response, and a status code can't change once streaming has started (Next.js docs: `loading.md`, "Status codes"). Next.js does add `noindex`, but a 200 for a missing page is still a "soft 404" for crawlers, link checkers and analytics.
+- **Fix: a route group.** `app/page.tsx` and `app/loading.tsx` moved to `app/(home)/`. A folder in brackets doesn't change the URL (`/` is still `/`), but `loading.tsx` now only wraps the home page. The detail page has no loading boundary above it, so `notFound()` runs before anything is sent and the status can be 404.
+- **Checked with `curl`, in dev and in a production build:**
+
+  | URL | Before | After |
+  | --- | --- | --- |
+  | `/movies/105` | 200 | 200 |
+  | `/movies/999`, `/movies/abc` | 200 (soft 404) | **404** |
+  | `/does-not-exist` | 404 (Next's default page) | 404 (our page) |
+
+- **Two not-found pages, one component (`components/NotFound`):** `app/movies/[id]/not-found.tsx` says "Movie not found" (from `notFound()` in the page); `app/not-found.tsx` says "Page not found" (any URL the app doesn't have). Both keep the `SiteHeader`, have an `<h1>`, and one clear next step: a "Browse all movies" link to `/` (a link, not a button: it goes to another URL). `generateMetadata` sets the tab title to "Movie not found | Movie Search Case"; like the page itself (see the trade-off below), it arrives with the page data, not in the first HTML.
+- **Trade-off I accepted:** for `/movies/999` the server sends the 404 with an empty HTML shell, and the browser draws the not-found page from the data that comes with it. This is Next.js's own recovery path when `notFound()` happens before anything is streamed (read in `next/dist/server/app-render/app-render.js`). Without JavaScript you'd see a blank page. Before the fix it was no better: checked by moving the files back for a moment, the old HTML had the grid skeleton and the right `<title>`, but the not-found content was also only drawn in the browser, behind a 200.
+- **Loading feedback without `loading.tsx`: `useLinkStatus`.** Without a loading boundary, clicking a card keeps the home page on screen until the movie is ready, which can feel like nothing happened. `MovieCard` now has a `LinkPendingBar`: a thin bar along the top of the card while its link is pending. This is the case the Next.js docs name for `useLinkStatus`: "the destination route is dynamic and doesn't include a `loading.js` file". It's always rendered and only its opacity changes (no layout shift), it's `aria-hidden` (screen readers hear the new page title when it arrives), and it doesn't pulse with `prefers-reduced-motion`.
+- **Considered:**
+  - *A detail-page `loading.tsx`*: a nicer skeleton, but it brings the soft 404 straight back.
+  - *Checking the id in `proxy.ts`* (the Next.js docs' suggestion for a 404 status with streaming): it would keep a skeleton *and* a real 404, but a rewrite can only reach the generic root not-found page, not the movie one, and it adds a second place that knows which movies exist. Too much for this data size: the API answers in milliseconds.
+
+## D-025: 1440px maximum width, no "0.0/10" rating, one way to get the year
+
+Found in a review of the whole codebase, after step 7.
+
+- **The backdrop was wider than 1440px.** The brief says nothing may be wider than the design's 1440px. The text and poster already stayed within `max-w-6xl` (1152px; the design's content is about 1200px), but the backdrop behind them stretched with the screen. Now the top part is capped with `max-w-page`, a new theme value in `globals.css` (`--container-page: 90rem`), so the 1440px is written down once with its reason, instead of a bare `max-w-[1440px]`.
+  - On screens wider than 1440px the backdrop would then end in a hard vertical line on the right. An extra gradient fades that edge out, only from 1440px up (`min-[1440px]:block`); below that, the image already ends at the edge of the screen.
+  - Checked in the production build's CSS that Tailwind generates `.max-w-page{max-width:var(--container-page)}` and the 1440px rule.
+- **A rating of 0 is shown as no rating.** The data says `voteAverage` is "0 to 10". TMDB, where this data comes from, uses 0 for a movie nobody has voted on yet, so "0.0/10" (or "★ 0.0" on a card) would tell users the opposite of the truth. `formatRating()` in `lib/format.ts` returns `null` for 0, and the card, the mobile rating and the meta row leave the rating out, the same as any other missing value (D-015). No movie in the data has 0, so the tests give one a 0 on purpose.
+  - **Side fix:** if *every* meta value were missing, `MetaRow` rendered an empty `<dl>`. It now renders nothing.
+- **`MovieCard` uses the same helpers as the detail page** (`getYear`, `formatRating`) instead of its own `slice(0, 4)` and `toFixed(1)`. Two copies of the same rule can drift apart; now the home page and the detail page always show a movie's year and rating the same way.
+
+## D-026: Home page header matches the design
+
+- **Found by comparing the page with `desktop-home.png`:** the design has the title and the search bar on one line on desktop, and stacked on mobile. The existing code stacked them at every width.
+- **Fix:** the header becomes a row from `md` (768px) up; the title is `font-bold` like the design (it was `font-semibold`).
+- **Why `md` and not `sm`:** measured in the design (scaled to its 1440px width), the title is about 224px and the search form about 450px. At `sm` (640px, 608px of room after padding) they don't fit side by side; at 768px they do. Tablet is our own choice (no design), and the stacked layout is fine there.
+- **Search width unchanged:** the form's existing `max-w-md` (448px) already matches the design's ~450px.
+- **Search itself is still not wired up:** this brief doesn't ask for it (it belongs to the repository's original README, which was written for another assignment). See "What I skipped" in the README.
 
 ---
 
 ## Environment notes
 
-- `pnpm` isn't installed globally on this machine; it runs through Corepack (`corepack pnpm …`), which ships with Node.
-- At some point `corepack pnpm` started failing on Windows (`spawnSync … pnpm-native.exe UNKNOWN`). The same checks run fine directly: `node_modules/.bin/eslint .`, `tsc --noEmit`, `vitest run`, `prettier --check .`.
+- At first `pnpm` wasn't installed globally on this machine; it ran through Corepack (`corepack pnpm …`), which ships with Node.
+- At some point `corepack pnpm` started failing on Windows (`spawnSync … pnpm-native.exe UNKNOWN`). The same checks ran fine directly: `node_modules/.bin/eslint .`, `tsc --noEmit`, `vitest run`, `prettier --check .`.
+- **Fixed in step 7:** installed pnpm with `npm install -g pnpm@12.29.0`, the same version CI pins (D-021). npm puts it in the user folder (`AppData\Roaming\npm`), which is already on PATH, so it needs no admin rights (unlike `corepack enable`). `pnpm lint && pnpm typecheck && pnpm test` now runs as the brief describes.
 - `pnpm install` warns that `jsdom@30` wants Node `^24.15`; local Node is `24.14.1`. Tests still pass; CI uses Node 22 from `.nvmrc`.
 
 ---
@@ -185,3 +234,7 @@ _Cases where the AI assistant's suggestion was wrong, and how it was caught._
   - When the trailer pop-up opened, the page behind jumped sideways on Windows, because hiding the scrollbar made the page wider. Fixed with scrollbar-gutter: stable.
   
   The lesson for me: green tests only prove what the tests check. Layout and focus problems need a review and a look in the browser.
+
+- Before pushing step 6, I asked for another review. It found that a malformed date would crash the page, and that its own time zone test could leave TZ set to the string "undefined" for later tests. Both were verified by running them, not just reasoning about them.
+
+- The AI's "click outside closes the pop-up" code had a bug that it missed in every earlier review, including the one that found the three video-list bugs above: pressing inside the box (for example, to select the video title) and releasing the mouse outside it closed the pop-up. The browser sends that click to the `<dialog>`, because it contains both points, and the code only checked where the click landed. Its test only ever simulated a click straight on the `<dialog>`, so it passed. It came up when I asked for a review of the whole codebase. Fixed by remembering where the press started (D-020). The new test fails without the fix: checked by switching the fix off and running it.
